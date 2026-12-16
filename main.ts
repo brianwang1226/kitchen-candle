@@ -1,31 +1,36 @@
-// Kitchen Candle: Inspired-by Mahogany Teakwood — entry for make.fun
-// Writes the recipe to entry.txt. Gate 1-1000 characters.
-// Original inspired-by blend from the public notes only:
-// rich mahogany, black teakwood, dark oak, frosted lavender.
+// Kitchen Candle: inspired by Mahogany Teakwood (make.fun entry)
+// Rebuilt after the competition opened; blend uses only the public
+// notes: rich mahogany, black teakwood, dark oak, frosted lavender.
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// One 200g soy candle at an 8% fragrance load: dark woods carry
-// the scent, a small lavender share gives the frosted lift on
-// top without turning it soapy. Temperatures are the ones a
-// first-timer can hit with a kitchen thermometer and a bain-marie.
+// One 250g soy candle at a 7% fragrance load. The three woods do
+// the heavy lifting; the small lavender share is the frost on top,
+// noticeable in the first minute and gone before it turns soapy.
 const ENTRY = [
-  "One 200g soy candle inspired by Mahogany Teakwood's public notes.",
-  "You need: soy wax 184g, fragrance oils 16g total (mahogany 6g, black teakwood 5g, dark oak 3g, frosted lavender 2g), and one cotton wick sized for a 7-8cm jar, stuck to the jar's centre.",
-  "Melt the wax in a bain-marie to 75C. Take it off the heat, cool to 60C, stir in all 16g of fragrance oil slowly for 2 minutes so it binds instead of pooling.",
-  "Pour at about 55C down the jar's side, tap out air bubbles, and keep the wick centred with a pencil across the top. Cool undisturbed 24 hours, then cure 7-14 days before the first burn; the woods deepen as it rests.",
-  "Safety: trim the wick to 5mm before every burn, burn on a heatproof surface for at most 4 hours, and never leave a lit candle unattended.",
+  "One 250g soy candle inspired by Mahogany Teakwood's public notes.",
+  "Weigh out soy wax 232.5g and fragrance oils 17.5g: rich mahogany 7g, black teakwood 6g, dark oak 3g, frosted lavender 1.5g. Fix a cotton wick for an 8cm jar dead centre with a glue dot.",
+  "Melt the wax in a water bath to 70C, take it off the heat, and at 62C stir the oils in for a slow count of 120 so they bind through the wax.",
+  "Pour at 57C in one steady stream, tap the jar twice to lift bubbles, centre the wick with chopsticks, and leave it alone for a day. Cure 10 days before lighting; the teakwood settles last.",
+  "Safety: trim the wick to 5mm before each burn, keep burns under 4 hours on a heatproof mat, and never leave the flame unattended.",
 ].join("\n");
 
-const MAX_CHARS = 1000; // gate upper bound, inclusive
-const MIN_CHARS = 1; // gate lower bound, inclusive
+const MAX_CHARS = 1000;
+const MIN_CHARS = 1;
 function validateEntry(text: string): void {
   const n = [...text].length;
   if (n < MIN_CHARS || n > MAX_CHARS || text.trim().length === 0) {
-    throw new Error(`entry must be ${MIN_CHARS}-${MAX_CHARS} chars, got ${n} chars`);
+    throw new Error(`entry must be ${MIN_CHARS}-${MAX_CHARS} chars, got ${n}`);
   }
 }
 validateEntry(ENTRY);
+
+// The batch must add up: 232.5g wax plus 17.5g oils is 250g, 7% load.
+const OIL_GRAMS = [7, 6, 3, 1.5];
+const oilTotal = OIL_GRAMS.reduce((a, b) => a + b, 0);
+if (Math.abs(oilTotal - 17.5) > 0.001 || Math.abs(232.5 + oilTotal - 250) > 0.001) {
+  throw new Error(`candle weights do not sum to a 250g batch: oils ${oilTotal}g`);
+}
 
 const outDir = process.env["MAKEFUN_OUTPUT_DIR"] ?? "/output";
 mkdirSync(outDir, { recursive: true });
